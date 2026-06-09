@@ -16,7 +16,22 @@
  * @brief hera plugin class
  */
 
-import('lib.pkp.classes.plugins.GenericPlugin');
+namespace APP\plugins\generic\hera;
+
+use PKP\plugins\GenericPlugin;
+use PKP\plugins\Hook;
+use PKP\config\Config;
+use PKP\linkAction\LinkAction;
+use PKP\linkAction\request\AjaxModal;
+
+use APP\template\TemplateManager;
+
+use APP\plugins\generic\hera\HeraSettingsForm;
+use APP\plugins\generic\hera\HeraBlockPlugin;
+
+use PKP\core\JSONMessage;
+use Application;
+
 
 class HeraPlugin extends GenericPlugin {
 	/**
@@ -36,18 +51,30 @@ class HeraPlugin extends GenericPlugin {
 
 			$showHeraArticle = $this->getSetting($context->getId(), 'showHeraArticle');
 			if ($showHeraArticle == "on"){
-				HookRegistry::register('Templates::Article::Details', array($this, 'addHeraArticleLevelMetrics'));
-				HookRegistry::register('Templates::Preprint::Details', array($this, 'addHeraArticleLevelMetrics'));
+				Hook::add('Templates::Article::Details', array($this, 'addHeraArticleLevelMetrics'));
+				Hook::add('Templates::Preprint::Details', array($this, 'addHeraArticleLevelMetrics'));
 			}
 			
 			$showHeraJournal = $this->getSetting($context->getId(), 'showHeraJournal');
 			if ($showHeraJournal == "on"){
-				$this->import('HeraBlockPlugin');
-				PluginRegistry::register('blocks', new HeraBlockPlugin($this), $this->getPluginPath());
-			}
+                // Hook fundamental para enganchar nuestro bloque en la categoría 'blocks' de OJS
+                Hook::add('PluginRegistry::loadCategory', array($this, 'registerBlockPlugin'));
+            }
 		}
 		return $success;
 	}
+
+	function registerBlockPlugin($hookName, $params) {
+        $category =& $params[0];
+        $plugins =& $params[1];
+
+        // Si OJS está cargando los bloques, le sumamos el nuestro de Hera
+        if ($category === 'blocks') {
+            $blockPlugin = new HeraBlockPlugin($this);
+            $plugins[$blockPlugin->getName()] = $blockPlugin;
+        }
+        return false;
+    }
 
 	/**
 	 * Get the plugin display name.
@@ -65,18 +92,14 @@ class HeraPlugin extends GenericPlugin {
 		return __('plugins.generic.hera.description');
 	}
 
+	/**
+	 * Get the publication identifier (DOI) from the template variables
+	 * @param $smarty Smarty
+	 */
 	private function getPubId($smarty) {
-		$application = Application::getName();
-		switch($application){
-			case 'ojs2':
-				$submission = $smarty->getTemplateVars('article');
-				break;
-			case 'ops':
-				$submission = $smarty->getTemplateVars('preprint');
-				break;
-		}
-
-		return $submission->getStoredPubId('doi');
+		$pubObject = $smarty->getTemplateVars('article') ?? $smarty->getTemplateVars('preprint');
+		$doi = $pubObject->getStoredPubId('doi');
+		return $doi;
 	}
 
 	/**
@@ -85,6 +108,7 @@ class HeraPlugin extends GenericPlugin {
 	 * @param $params array
 	 */
 	function addHeraArticleLevelMetrics($hookName, $params) {
+
 		$request = $this->getRequest();
 		$context = $request->getContext();
 
@@ -92,13 +116,16 @@ class HeraPlugin extends GenericPlugin {
 		$output =& $params[2];
 
 		$doi = $this->getPubId($smarty);
-		$doi = '10.24215/23143738e136 ';
+		if (empty($doi)) {
+			return false;
+		} 
+
 		$smarty->assign('doi', $doi);
-		
 		$showHeraArticle = $this->getSetting($context->getId(), 'showHeraArticle');
 
-		if ($showHeraArticle == "on")
-			$smarty->assign("showHeraArticle","true");	
+		if ($showHeraArticle == "on" && !empty($doi)) {
+			$smarty->assign("showHeraArticle","true");
+		}	
 
 		$output .= $smarty->fetch($this->getTemplateResource('badges.tpl'));
 		return false;		
@@ -106,11 +133,33 @@ class HeraPlugin extends GenericPlugin {
 	}
 	
 	/**
+     * NUEVA FUNCIÓN: Añade el widget a la página de inicio de la revista
+     * @param $hookName string
+     * @param $params array
+     */
+    /*function addHeraJournalMetrics($hookName, $params) {
+        $request = $this->getRequest();
+        $context = $request->getContext();
+
+        $smarty =& $params[1];
+        $output =& $params[2];
+
+        // Aquí puedes pasar variables específicas de la revista a Smarty si lo necesitas
+        // Quiero pasar el issn
+		$issn = $context->getData('printIssn') ?? $context->getData('onlineIssn');
+		$smarty->assign('issn', $issn);
+
+        // Renderiza una plantilla exclusiva para la revista (ej: journal_widget.tpl)
+        $output .= $smarty->fetch($this->getTemplateResource('block.tpl'));
+        
+        return false;       
+    }*/
+
+	/**
 	 * @copydoc Plugin::getActions()
 	 */
 	function getActions($request, $verb) {
 		$router = $request->getRouter();
-		import('lib.pkp.classes.linkAction.request.AjaxModal');
 		return array_merge(
 			$this->getEnabled()?array(
 				new LinkAction(
@@ -136,11 +185,6 @@ class HeraPlugin extends GenericPlugin {
 			case 'settings':
 				$context = $request->getContext();
 
-				AppLocale::requireComponents(LOCALE_COMPONENT_APP_COMMON,  LOCALE_COMPONENT_PKP_MANAGER);
-				$templateMgr = TemplateManager::getManager($request);
-				$templateMgr->register_function('plugin_url', array($this, 'smartyPluginUrl'));
-
-				$this->import('HeraSettingsForm');
 				$form = new HeraSettingsForm($this, $context->getId());
 
 				if ($request->getUserVar('save')) {
@@ -156,6 +200,10 @@ class HeraPlugin extends GenericPlugin {
 		}
 		return parent::manage($args, $request);
 	}
+}
+
+if (!PKP_STRICT_MODE) {
+    class_alias('APP\plugins\generic\hera\HeraPlugin', '\HeraPlugin');
 }
 
 ?>

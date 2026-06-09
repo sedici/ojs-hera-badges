@@ -16,7 +16,9 @@
  * @brief hera plugin block
  */
 
-import('lib.pkp.classes.plugins.BlockPlugin');
+namespace APP\plugins\generic\hera;
+
+use PKP\plugins\BlockPlugin;
 
 class HeraBlockPlugin extends BlockPlugin {
 	protected $_parentPlugin;
@@ -63,17 +65,33 @@ class HeraBlockPlugin extends BlockPlugin {
 	}
 
 	/**
-	 * @see BlockPlugin::getContents
-	 */
-	public function getContents($templateMgr, $request = null) {
-		$context = $request->getContext();
-		$issn = $context->getData('onlineIssn');
-		$templateMgr->assign([
-			'issn' => $issn,
-		  ]);
+     * @see BlockPlugin::getContents
+     */
+    public function getContents($templateMgr, $request = null) {
+        if (!$request) $request = $this->getRequest();
+        $context = $request->getContext();
+        if (!$context) return '';
 
-		return parent::getContents($templateMgr, $request);
-	}
+        // Intentamos obtener el ISSN Online
+        $issn = $context->getData('onlineIssn');
+        
+        // Si está vacío, intentamos con el Impreso
+        if (empty($issn)) {
+            $issn = $context->getData('printIssn');
+        }
+
+        // Si la revista no tiene ningún ISSN cargado, ocultamos el bloque
+        if (empty($issn)) {
+            return '';
+        }
+
+        $templateMgr->assign([
+            'issn' => $issn,
+        ]);
+
+        // Renderiza la plantilla block.tpl que está en tu carpeta de templates
+        return $templateMgr->fetch($this->_parentPlugin->getTemplateResource('block.tpl'));
+    }
 
 }
 ?>

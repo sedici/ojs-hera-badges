@@ -5,8 +5,8 @@ msgstr ""
 "POT-Creation-Date: 2022-05-02T11:05:06+00:00\n"
 "PO-Revision-Date: 2022-05-02 11:11-0300\n"
 "Last-Translator: Gonzalo Villarreal <gonzalo@prebi.unlp.edu.ar>\n"
-"Language-Team: English <http://translate.pkp.sfu.ca/projects/plugins/badges>\n"
-"Language: en_US\n"
+"Language-Team: Spanish <http://translate.pkp.sfu.ca/projects/plugins/badges>\n"
+"Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,28 +14,34 @@ msgstr ""
 "X-Generator: Poedit 2.3\n"
 
 msgid "plugins.generic.hera.displayName"
-msgstr "HERA Plugin"
+msgstr "Módulo de Hera"
 
 msgid "plugins.generic.hera.description"
-msgstr "This plugin provides information about journal and articles' quality and impact."
+msgstr "Incorpora Hera para obtener información sobre la calidad y el impacto del recurso académico en cuestión"
 
 msgid "plugins.generic.hera.displayNameBlock"
-msgstr "HERA Block"
+msgstr "Bloque de Hera"
 
 msgid "plugins.generic.hera.descriptionBlock"
-msgstr "This plugin provides information about journal's quality and impact in sidebar."
+msgstr "Incorpora Hera para obtener información sobre la calidad y el impacto de la revista en la barrera laretal"
 
 msgid "plugins.generic.hera.manager.settings.description"
-msgstr "Displays article and journal data provided by the HERA, requiring a DOI and Online ISSN, respectively"
+msgstr "Permite a hera mostrar información de cada artículo con DOI o de la revista si esta posee ISSN (online) "
 
 msgid "plugins.generic.hera.settings"
-msgstr "Settings"
+msgstr "Ajustes"
 
 msgid "plugins.generic.hera.manager.settings.showBlockTitle"
-msgstr "HERA statistics for the article"
+msgstr "Estadisticas de Hera para el articulo"
 
 msgid "plugins.generic.hera.manager.settings.showHera"
-msgstr "Show HERA for articles, they must have DOI"
+msgstr "Mostrar HERA para los articulos, deben poseer DOI"
 
 msgid "plugins.generic.hera.manager.settings.showHeraJournal"
-msgstr "Show HERA for the journal, it must have an ISSN"
+msgstr "Mostrar HERA para la revista, debe tener ISSN"
+
+msgid "plugins.generic.hera.blockTitle"
+msgstr "Métricas de la revista"
+
+msgid "plugins.generic.hera.articleTitle"
+msgstr "Métricas del articulo"

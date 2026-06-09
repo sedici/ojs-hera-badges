@@ -16,7 +16,13 @@
  * @brief Form for journal managers to modify hera plugin options
  */ 
 
-import('lib.pkp.classes.form.Form');
+namespace APP\plugins\generic\hera;
+
+use PKP\form\Form;
+use PKP\form\validation\FormValidatorCSRF;
+use PKP\form\validation\FormValidatorPost;
+use APP\template\TemplateManager;
+
 
 class HeraSettingsForm extends Form {
 
@@ -90,4 +96,8 @@ class HeraSettingsForm extends Form {
 
 
 
+}
+
+if (!PKP_STRICT_MODE) {
+    class_alias('APP\plugins\generic\hera\HeraSettingsForm', '\HeraSettingsForm');
 }

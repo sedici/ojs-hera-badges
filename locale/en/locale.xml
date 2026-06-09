@@ -24,4 +24,5 @@
   <message key="plugins.generic.hera.manager.settings.showBlockTitle">HERA statistics for the article</message>
   <message key="plugins.generic.hera.manager.settings.showHera">Show HERA for articles, they must have DOI</message>
   <message key="plugins.generic.hera.manager.settings.showHeraJournal">Show HERA for the journal, it must have an ISSN</message>
+  <message key="plugins.generic.hera.blockTitle">HERA statistics for the journal</message>
 </locale>
